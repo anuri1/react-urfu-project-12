@@ -2,6 +2,7 @@ import { Button, Group, Modal, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { notifications } from '@mantine/notifications';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
@@ -35,6 +36,7 @@ export default function ChannelDialog({ modal, channels }) {
       });
     },
     onSuccess: (result) => {
+      notifications.show({ message: t(isDelete ? 'channelDeleted' : isNew ? 'channelAdded' : 'channelRenamed'), color: 'green' });
       if (isNew) setChannel(result.id);
       if (isDelete && useChatStore.getState().channelId === modal.id) setChannel(null);
       client.invalidateQueries({ queryKey: ['channels'] });

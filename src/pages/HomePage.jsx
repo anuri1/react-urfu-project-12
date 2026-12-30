@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { notifications } from '@mantine/notifications';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
@@ -35,7 +36,10 @@ export default function HomePage({ socket }) {
       client.invalidateQueries({ queryKey: ['channels'] });
       client.invalidateQueries({ queryKey: ['messages'] });
     };
-    const goOffline = () => setOnline(false);
+    const goOffline = () => {
+      setOnline(false);
+      notifications.show({ id: 'offline', message: t('offline'), color: 'orange' });
+    };
     const goOnline = () => {
       setOnline(true);
       client.invalidateQueries({ queryKey: ['messages'] });
@@ -61,7 +65,12 @@ export default function HomePage({ socket }) {
       window.removeEventListener('offline', goOffline);
       window.removeEventListener('online', goOnline);
     };
-  }, [client, socket]);
+  }, [client, socket, t]);
+  useEffect(() => {
+    if (channels.isError || messages.isError) {
+      notifications.show({ id: 'chat-load-error', message: t('loadError'), color: 'red' });
+    }
+  }, [channels.isError, messages.isError, t]);
   const send = useMutation({
     mutationFn: (body) => request('/messages', {
       method: 'POST', token, body: { body, channelId: currentId, username },

@@ -17,6 +17,7 @@ const resources = {
     manageChannel: 'Управление каналом {{name}}', loading: 'Загрузка...', loadError: 'Не удалось загрузить чат',
     offline: 'Нет соединения. Ожидаем восстановления сети.', message: 'Сообщение',
     messagePlaceholder: 'Введите сообщение', send: 'Отправить', sendError: 'Не удалось отправить сообщение',
+    channelAdded: 'Канал создан', channelRenamed: 'Канал переименован', channelDeleted: 'Канал удалён',
   } },
   en: { translation: {
     brand: 'Hexlet Chat', login: 'Log in', username: 'Username', password: 'Password',
@@ -33,6 +34,7 @@ const resources = {
     manageChannel: 'Manage channel {{name}}', loading: 'Loading...', loadError: 'Failed to load chat',
     offline: 'Offline. Waiting for the connection to return.', message: 'Message',
     messagePlaceholder: 'Enter a message', send: 'Send', sendError: 'Failed to send message',
+    channelAdded: 'Channel created', channelRenamed: 'Channel renamed', channelDeleted: 'Channel deleted',
   } },
 };
 
