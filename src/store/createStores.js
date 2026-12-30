@@ -20,9 +20,11 @@ export function createStores() {
   const chat = createStore((set) => ({
     channelId: null,
     modal: null,
+    notice: null,
     setChannel: (channelId) => set({ channelId }),
     setModal: (modal) => set({ modal }),
-    reset: () => set({ channelId: null, modal: null }),
+    setNotice: (notice) => set({ notice }),
+    reset: () => set({ channelId: null, modal: null, notice: null }),
   }));
   return { auth, chat };
 }

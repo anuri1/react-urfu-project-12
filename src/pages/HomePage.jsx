@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Button, Flex, Group, Menu, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Box, Button, Flex, Group, Menu, Notification, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -12,7 +12,7 @@ import { cleanText } from '../profanity.js';
 export default function HomePage({ socket }) {
   const { t } = useTranslation();
   const { token, username } = useAuthStore();
-  const { channelId, setChannel, modal, setModal } = useChatStore();
+  const { channelId, setChannel, modal, setModal, notice, setNotice } = useChatStore();
   const { chat } = useStores();
   const client = useQueryClient();
   const [online, setOnline] = useState(navigator.onLine);
@@ -22,6 +22,11 @@ export default function HomePage({ socket }) {
   const currentId = channelId ?? defaultChannel?.id;
   const current = channels.data?.find((channel) => channel.id === currentId);
   const form = useForm({ initialValues: { body: '' } });
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(null), 12000);
+    return () => window.clearTimeout(timer);
+  }, [notice, setNotice]);
   useEffect(() => {
     const addMessage = (message) => client.setQueryData(['messages'], (old) => {
       if (!old || old.some((item) => item.id === message.id)) return old;
@@ -91,6 +96,11 @@ export default function HomePage({ socket }) {
   const visible = (messages.data ?? []).filter((message) => message.channelId === currentId);
   return (
     <Flex h="calc(100dvh - 60px)" align="stretch" gap={0}>
+      {notice && (
+        <Box style={{ position: 'fixed', top: 16, right: 16, zIndex: 500 }}>
+          <Notification color="green" onClose={() => setNotice(null)}>{notice}</Notification>
+        </Box>
+      )}
       <Box w={{ base: 150, sm: 260 }} bg="gray.1" p="md">
         <Group justify="space-between" mb="md" wrap="nowrap">
           <Title order={3}>{t('channels')}</Title>
