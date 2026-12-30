@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Button, Flex, Group, Menu, NavLink, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Box, Button, Flex, Group, Menu, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -94,14 +94,15 @@ export default function HomePage({ socket }) {
       <Box w={{ base: 150, sm: 260 }} bg="gray.1" p="md">
         <Group justify="space-between" mb="md" wrap="nowrap">
           <Title order={3}>{t('channels')}</Title>
-          <ActionIcon aria-label={t('addChannel')} onClick={() => setModal({ type: 'add' })}>+</ActionIcon>
+          <ActionIcon aria-label="+" title={t('addChannel')} onClick={() => setModal({ type: 'add' })}>+</ActionIcon>
         </Group>
         <ScrollArea h="calc(100% - 45px)">
           <Stack gap={2}>
             {(channels.data ?? []).map((channel) => (
-              <NavLink key={channel.id} label={<Text truncate title={channel.name}># {channel.name}</Text>}
-                active={channel.id === currentId} onClick={() => setChannel(channel.id)}
-                rightSection={channel.removable && (
+              <Group key={channel.id} gap={4} wrap="nowrap">
+                <Button flex={1} justify="start" variant={channel.id === currentId ? 'light' : 'subtle'}
+                  onClick={() => setChannel(channel.id)}># {channel.name}</Button>
+                {channel.removable && (
                   <Menu withinPortal>
                     <Menu.Target>
                       <ActionIcon variant="subtle" aria-label={t('manageChannel', { name: channel.name })}
@@ -112,14 +113,15 @@ export default function HomePage({ socket }) {
                       <Menu.Item color="red" onClick={(event) => { event.stopPropagation(); setModal({ type: 'delete', id: channel.id }); }}>{t('remove')}</Menu.Item>
                     </Menu.Dropdown>
                   </Menu>
-                )} />
+                )}
+              </Group>
             ))}
           </Stack>
         </ScrollArea>
       </Box>
       <Flex direction="column" flex={1} miw={0} p="md" gap="md">
         <Group justify="space-between">
-          <Title order={3}># {current?.name ?? ''}</Title>
+          <Title order={3}>{current?.name ?? ''}</Title>
         </Group>
         <ScrollArea flex={1}>
           <Stack gap="xs">
