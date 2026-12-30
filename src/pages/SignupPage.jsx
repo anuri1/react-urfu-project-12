@@ -3,7 +3,7 @@ import { useForm } from '@mantine/form';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { request } from '../api.js';
-import { useAuthStore } from '../store/auth.js';
+import { useAuthStore } from '../store/context.jsx';
 
 export default function SignupPage() {
   const { t } = useTranslation();

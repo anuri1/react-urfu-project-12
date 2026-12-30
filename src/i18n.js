@@ -3,9 +3,9 @@ import { initReactI18next } from 'react-i18next';
 
 const resources = {
   ru: { translation: {
-    brand: 'Hexlet Chat', login: 'Вход', username: 'Имя пользователя', password: 'Пароль',
-    confirmPassword: 'Подтверждение пароля', signIn: 'Войти', signup: 'Регистрация', register: 'Зарегистрироваться',
-    invalidLogin: 'Неверное имя пользователя или пароль', networkError: 'Ошибка сети. Попробуйте ещё раз.',
+    brand: 'Hexlet Chat', login: 'Вход', nickname: 'Ваш ник', username: 'Имя пользователя', password: 'Пароль',
+    confirmPassword: 'Подтвердите пароль', signIn: 'Войти', signup: 'Регистрация', register: 'Зарегистрироваться',
+    invalidLogin: 'Неверные имя пользователя или пароль', networkError: 'Ошибка сети. Попробуйте ещё раз.',
     usernameTaken: 'Имя пользователя уже занято', usernameLength: 'От 3 до 20 символов',
     passwordLength: 'Не менее 6 символов', passwordMismatch: 'Пароли должны совпадать',
     signOut: 'Выйти', notFound: 'Страница не найдена', home: 'На главную',
@@ -20,7 +20,7 @@ const resources = {
     channelAdded: 'Канал создан', channelRenamed: 'Канал переименован', channelDeleted: 'Канал удалён',
   } },
   en: { translation: {
-    brand: 'Hexlet Chat', login: 'Log in', username: 'Username', password: 'Password',
+    brand: 'Hexlet Chat', login: 'Log in', nickname: 'Your nickname', username: 'Username', password: 'Password',
     confirmPassword: 'Confirm password', signIn: 'Log in', signup: 'Sign up', register: 'Sign up',
     invalidLogin: 'Invalid username or password', networkError: 'Network error. Please try again.',
     usernameTaken: 'Username already exists', usernameLength: 'Must be 3 to 20 characters',
@@ -38,5 +38,10 @@ const resources = {
   } },
 };
 
-i18n.use(initReactI18next).init({ resources, lng: 'ru', fallbackLng: 'ru', interpolation: { escapeValue: false } });
-export default i18n;
+export async function createI18n() {
+  const instance = i18n.createInstance();
+  await instance.use(initReactI18next).init({
+    resources, lng: 'ru', fallbackLng: 'ru', interpolation: { escapeValue: false },
+  });
+  return instance;
+}

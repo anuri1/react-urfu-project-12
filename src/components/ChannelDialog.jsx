@@ -4,14 +4,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { notifications } from '@mantine/notifications';
 import { request } from '../api.js';
-import { useAuthStore } from '../store/auth.js';
-import { useChatStore } from '../store/chat.js';
+import { useAuthStore, useChatStore, useStores } from '../store/context.jsx';
 import { cleanText } from '../profanity.js';
 
 export default function ChannelDialog({ modal, channels }) {
   const { t } = useTranslation();
   const { token } = useAuthStore();
   const { setModal, setChannel } = useChatStore();
+  const { chat } = useStores();
   const client = useQueryClient();
   const channel = channels.find((item) => item.id === modal.id);
   const isNew = modal.type === 'add';
@@ -39,7 +39,7 @@ export default function ChannelDialog({ modal, channels }) {
     onSuccess: (result) => {
       notifications.show({ message: t(isDelete ? 'channelDeleted' : isNew ? 'channelAdded' : 'channelRenamed'), color: 'green' });
       if (isNew) setChannel(result.id);
-      if (isDelete && useChatStore.getState().channelId === modal.id) setChannel(null);
+      if (isDelete && chat.getState().channelId === modal.id) setChannel(null);
       client.invalidateQueries({ queryKey: ['channels'] });
       if (isDelete) client.invalidateQueries({ queryKey: ['messages'] });
       setModal(null);

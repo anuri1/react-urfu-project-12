@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { notifications } from '@mantine/notifications';
 import { request } from '../api.js';
-import { useAuthStore } from '../store/auth.js';
-import { useChatStore } from '../store/chat.js';
+import { useAuthStore, useChatStore, useStores } from '../store/context.jsx';
 import ChannelDialog from '../components/ChannelDialog.jsx';
 import { cleanText } from '../profanity.js';
 
@@ -14,6 +13,7 @@ export default function HomePage({ socket }) {
   const { t } = useTranslation();
   const { token, username } = useAuthStore();
   const { channelId, setChannel, modal, setModal } = useChatStore();
+  const { chat } = useStores();
   const client = useQueryClient();
   const [online, setOnline] = useState(navigator.onLine);
   const channels = useQuery({ queryKey: ['channels'], queryFn: () => request('/channels', { token }) });
@@ -33,7 +33,7 @@ export default function HomePage({ socket }) {
       old?.filter((item) => item.id !== id));
     const addChannel = () => client.invalidateQueries({ queryKey: ['channels'] });
     const removeChannel = ({ id }) => {
-      if (useChatStore.getState().channelId === id) useChatStore.getState().setChannel(null);
+      if (chat.getState().channelId === id) chat.getState().setChannel(null);
       client.invalidateQueries({ queryKey: ['channels'] });
       client.invalidateQueries({ queryKey: ['messages'] });
     };
@@ -66,7 +66,7 @@ export default function HomePage({ socket }) {
       window.removeEventListener('offline', goOffline);
       window.removeEventListener('online', goOnline);
     };
-  }, [client, socket, t]);
+  }, [chat, client, socket, t]);
   useEffect(() => {
     if (channels.isError || messages.isError) {
       notifications.show({ id: 'chat-load-error', message: t('loadError'), color: 'red' });

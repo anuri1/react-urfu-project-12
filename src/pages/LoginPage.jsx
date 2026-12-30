@@ -3,7 +3,7 @@ import { useForm } from '@mantine/form';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { request } from '../api.js';
-import { useAuthStore } from '../store/auth.js';
+import { useAuthStore } from '../store/context.jsx';
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -25,7 +25,7 @@ export default function LoginPage() {
       <Title order={1} mb="lg">{t('login')}</Title>
       <form onSubmit={form.onSubmit(submit)}>
         <Stack>
-          <TextInput label={t('username')} name="username" {...form.getInputProps('username')} />
+          <TextInput label={t('nickname')} name="username" {...form.getInputProps('username')} />
           <PasswordInput label={t('password')} name="password" {...form.getInputProps('password')} />
           <Button type="submit">{t('signIn')}</Button>
         </Stack>

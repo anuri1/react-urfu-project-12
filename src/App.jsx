@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import HomePage from './pages/HomePage.jsx';
-import { useAuthStore } from './store/auth.js';
+import { useAuthStore } from './store/context.jsx';
 import Header from './components/Header.jsx';
 import SignupPage from './pages/SignupPage.jsx';
 
