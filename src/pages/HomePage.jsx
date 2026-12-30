@@ -1,14 +1,15 @@
-import { Box, Button, Flex, Group, NavLink, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Box, Button, Flex, Group, Menu, NavLink, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
+import ChannelDialog from '../components/ChannelDialog.jsx';
 
 export default function HomePage({ socket }) {
   const { token, username, logout } = useAuthStore();
-  const { channelId, setChannel } = useChatStore();
+  const { channelId, setChannel, modal, setModal } = useChatStore();
   const client = useQueryClient();
   const [online, setOnline] = useState(navigator.onLine);
   const channels = useQuery({ queryKey: ['channels'], queryFn: () => request('/channels', { token }) });
@@ -26,6 +27,12 @@ export default function HomePage({ socket }) {
       old?.map((item) => item.id === message.id ? message : item));
     const removeMessage = ({ id }) => client.setQueryData(['messages'], (old) =>
       old?.filter((item) => item.id !== id));
+    const addChannel = () => client.invalidateQueries({ queryKey: ['channels'] });
+    const removeChannel = ({ id }) => {
+      if (useChatStore.getState().channelId === id) useChatStore.getState().setChannel(null);
+      client.invalidateQueries({ queryKey: ['channels'] });
+      client.invalidateQueries({ queryKey: ['messages'] });
+    };
     const goOffline = () => setOnline(false);
     const goOnline = () => {
       setOnline(true);
@@ -35,6 +42,9 @@ export default function HomePage({ socket }) {
     socket?.on('newMessage', addMessage);
     socket?.on('renameMessage', updateMessage);
     socket?.on('removeMessage', removeMessage);
+    socket?.on('newChannel', addChannel);
+    socket?.on('renameChannel', addChannel);
+    socket?.on('removeChannel', removeChannel);
     socket?.on('connect', goOnline);
     window.addEventListener('offline', goOffline);
     window.addEventListener('online', goOnline);
@@ -42,6 +52,9 @@ export default function HomePage({ socket }) {
       socket?.off('newMessage', addMessage);
       socket?.off('renameMessage', updateMessage);
       socket?.off('removeMessage', removeMessage);
+      socket?.off('newChannel', addChannel);
+      socket?.off('renameChannel', addChannel);
+      socket?.off('removeChannel', removeChannel);
       socket?.off('connect', goOnline);
       window.removeEventListener('offline', goOffline);
       window.removeEventListener('online', goOnline);
@@ -67,12 +80,27 @@ export default function HomePage({ socket }) {
   return (
     <Flex h="100dvh" align="stretch" gap={0}>
       <Box w={{ base: 150, sm: 260 }} bg="gray.1" p="md">
-        <Title order={3} mb="md">Каналы</Title>
+        <Group justify="space-between" mb="md" wrap="nowrap">
+          <Title order={3}>Каналы</Title>
+          <ActionIcon aria-label="Добавить канал" onClick={() => setModal({ type: 'add' })}>+</ActionIcon>
+        </Group>
         <ScrollArea h="calc(100% - 45px)">
           <Stack gap={2}>
             {(channels.data ?? []).map((channel) => (
-              <NavLink key={channel.id} label={`# ${channel.name}`} active={channel.id === currentId}
-                onClick={() => setChannel(channel.id)} />
+              <NavLink key={channel.id} label={<Text truncate title={channel.name}># {channel.name}</Text>}
+                active={channel.id === currentId} onClick={() => setChannel(channel.id)}
+                rightSection={channel.removable && (
+                  <Menu withinPortal>
+                    <Menu.Target>
+                      <ActionIcon variant="subtle" aria-label={`Управление каналом ${channel.name}`}
+                        onClick={(event) => event.stopPropagation()}>⋮</ActionIcon>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      <Menu.Item onClick={(event) => { event.stopPropagation(); setModal({ type: 'rename', id: channel.id }); }}>Переименовать</Menu.Item>
+                      <Menu.Item color="red" onClick={(event) => { event.stopPropagation(); setModal({ type: 'delete', id: channel.id }); }}>Удалить</Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                )} />
             ))}
           </Stack>
         </ScrollArea>
@@ -85,7 +113,7 @@ export default function HomePage({ socket }) {
         <ScrollArea flex={1}>
           <Stack gap="xs">
             {visible.map((message) => (
-              <Text key={message.id}><Text span fw={700}>{message.username}: </Text>{message.body}</Text>
+              <Text key={message.id} style={{ overflowWrap: 'anywhere' }}><Text span fw={700}>{message.username}: </Text>{message.body}</Text>
             ))}
           </Stack>
         </ScrollArea>
@@ -97,6 +125,7 @@ export default function HomePage({ socket }) {
           </Group>
         </form>
       </Flex>
+      {modal && <ChannelDialog key={`${modal.type}-${modal.id ?? 'new'}`} modal={modal} channels={channels.data ?? []} />}
     </Flex>
   );
 }
