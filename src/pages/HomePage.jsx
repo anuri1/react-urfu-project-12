@@ -1,5 +1,68 @@
-import { Container } from '@mantine/core';
+import { Box, Button, Flex, Group, NavLink, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
+import { useForm } from '@mantine/form';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { request } from '../api.js';
+import { useAuthStore } from '../store/auth.js';
+import { useChatStore } from '../store/chat.js';
 
 export default function HomePage() {
-  return <Container py="xl">Hexlet Chat</Container>;
+  const { token, username, logout } = useAuthStore();
+  const { channelId, setChannel } = useChatStore();
+  const client = useQueryClient();
+  const channels = useQuery({ queryKey: ['channels'], queryFn: () => request('/channels', { token }) });
+  const messages = useQuery({ queryKey: ['messages'], queryFn: () => request('/messages', { token }) });
+  const currentId = channelId ?? channels.data?.[0]?.id;
+  const current = channels.data?.find((channel) => channel.id === currentId);
+  const form = useForm({ initialValues: { body: '' } });
+  const send = useMutation({
+    mutationFn: (body) => request('/messages', {
+      method: 'POST', token, body: { body, channelId: currentId, username },
+    }),
+    onSuccess: () => {
+      form.reset();
+      client.invalidateQueries({ queryKey: ['messages'] });
+    },
+    onError: () => form.setFieldError('body', 'Не удалось отправить сообщение'),
+  });
+  const submit = ({ body }) => {
+    if (body.trim() && currentId) send.mutate(body.trim());
+  };
+
+  if (channels.isLoading || messages.isLoading) return <Text p="xl">Загрузка...</Text>;
+  if (channels.isError || messages.isError) return <Text c="red" p="xl">Не удалось загрузить чат</Text>;
+  const visible = (messages.data ?? []).filter((message) => message.channelId === currentId);
+  return (
+    <Flex h="100dvh" align="stretch" gap={0}>
+      <Box w={{ base: 150, sm: 260 }} bg="gray.1" p="md">
+        <Title order={3} mb="md">Каналы</Title>
+        <ScrollArea h="calc(100% - 45px)">
+          <Stack gap={2}>
+            {(channels.data ?? []).map((channel) => (
+              <NavLink key={channel.id} label={`# ${channel.name}`} active={channel.id === currentId}
+                onClick={() => setChannel(channel.id)} />
+            ))}
+          </Stack>
+        </ScrollArea>
+      </Box>
+      <Flex direction="column" flex={1} miw={0} p="md" gap="md">
+        <Group justify="space-between">
+          <Title order={3}># {current?.name ?? ''}</Title>
+          <Button variant="subtle" onClick={logout}>Выйти</Button>
+        </Group>
+        <ScrollArea flex={1}>
+          <Stack gap="xs">
+            {visible.map((message) => (
+              <Text key={message.id}><Text span fw={700}>{message.username}: </Text>{message.body}</Text>
+            ))}
+          </Stack>
+        </ScrollArea>
+        <form onSubmit={form.onSubmit(submit)}>
+          <Group align="start" wrap="nowrap">
+            <TextInput flex={1} placeholder="Введите сообщение" aria-label="Сообщение" {...form.getInputProps('body')} />
+            <Button type="submit" loading={send.isPending} disabled={!currentId}>Отправить</Button>
+          </Group>
+        </form>
+      </Flex>
+    </Flex>
+  );
 }
