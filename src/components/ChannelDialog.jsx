@@ -6,6 +6,7 @@ import { notifications } from '@mantine/notifications';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
+import { cleanText } from '../profanity.js';
 
 export default function ChannelDialog({ modal, channels }) {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function ChannelDialog({ modal, channels }) {
     initialValues: { name: isNew ? '' : channel?.name ?? '' },
     validate: {
       name: (value) => {
-        const name = value.trim();
+        const name = cleanText(value.trim());
         if (name.length < 3 || name.length > 20) return t('channelLength');
         if (channels.some((item) => item.id !== modal.id && item.name.toLowerCase() === name.toLowerCase())) {
           return t('channelExists');
@@ -57,7 +58,7 @@ export default function ChannelDialog({ modal, channels }) {
           </Group>
         </>
       ) : (
-        <form onSubmit={form.onSubmit(({ name }) => mutation.mutate(name.trim()))}>
+        <form onSubmit={form.onSubmit(({ name }) => mutation.mutate(cleanText(name.trim())))}>
           <TextInput label={t('channelName')} name="name" data-autofocus {...form.getInputProps('name')} />
           <Group justify="end" mt="md">
             <Button variant="default" onClick={() => setModal(null)}>{t('cancel')}</Button>

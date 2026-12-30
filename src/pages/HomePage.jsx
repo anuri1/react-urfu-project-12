@@ -8,6 +8,7 @@ import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
 import ChannelDialog from '../components/ChannelDialog.jsx';
+import { cleanText } from '../profanity.js';
 
 export default function HomePage({ socket }) {
   const { t } = useTranslation();
@@ -82,7 +83,7 @@ export default function HomePage({ socket }) {
     onError: () => form.setFieldError('body', t('sendError')),
   });
   const submit = ({ body }) => {
-    if (body.trim() && currentId) send.mutate(body.trim());
+    if (body.trim() && currentId) send.mutate(cleanText(body.trim()));
   };
 
   if (channels.isLoading || messages.isLoading) return <Text p="xl">{t('loading')}</Text>;
@@ -123,7 +124,7 @@ export default function HomePage({ socket }) {
         <ScrollArea flex={1}>
           <Stack gap="xs">
             {visible.map((message) => (
-              <Text key={message.id} style={{ overflowWrap: 'anywhere' }}><Text span fw={700}>{message.username}: </Text>{message.body}</Text>
+              <Text key={message.id} style={{ overflowWrap: 'anywhere' }}><Text span fw={700}>{message.username}: </Text>{cleanText(message.body)}</Text>
             ))}
           </Stack>
         </ScrollArea>
