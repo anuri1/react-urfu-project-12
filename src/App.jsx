@@ -3,6 +3,8 @@ import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import { useAuthStore } from './store/auth.js';
+import Header from './components/Header.jsx';
+import SignupPage from './pages/SignupPage.jsx';
 
 function PrivateRoute({ children }) {
   const token = useAuthStore((state) => state.token);
@@ -11,11 +13,15 @@ function PrivateRoute({ children }) {
 
 export default function App({ socket }) {
   return (
-    <Routes>
-      <Route path="/" element={<PrivateRoute><HomePage socket={socket} /></PrivateRoute>} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/404" element={<NotFoundPage />} />
-      <Route path="*" element={<Navigate to="/404" replace />} />
-    </Routes>
+    <>
+      <Header />
+      <Routes>
+        <Route path="/" element={<PrivateRoute><HomePage socket={socket} /></PrivateRoute>} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/404" element={<NotFoundPage />} />
+        <Route path="*" element={<Navigate to="/404" replace />} />
+      </Routes>
+    </>
   );
 }

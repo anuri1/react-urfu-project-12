@@ -8,7 +8,7 @@ import { useChatStore } from '../store/chat.js';
 import ChannelDialog from '../components/ChannelDialog.jsx';
 
 export default function HomePage({ socket }) {
-  const { token, username, logout } = useAuthStore();
+  const { token, username } = useAuthStore();
   const { channelId, setChannel, modal, setModal } = useChatStore();
   const client = useQueryClient();
   const [online, setOnline] = useState(navigator.onLine);
@@ -78,7 +78,7 @@ export default function HomePage({ socket }) {
   if (channels.isError || messages.isError) return <Text c="red" p="xl">Не удалось загрузить чат</Text>;
   const visible = (messages.data ?? []).filter((message) => message.channelId === currentId);
   return (
-    <Flex h="100dvh" align="stretch" gap={0}>
+    <Flex h="calc(100dvh - 60px)" align="stretch" gap={0}>
       <Box w={{ base: 150, sm: 260 }} bg="gray.1" p="md">
         <Group justify="space-between" mb="md" wrap="nowrap">
           <Title order={3}>Каналы</Title>
@@ -108,7 +108,6 @@ export default function HomePage({ socket }) {
       <Flex direction="column" flex={1} miw={0} p="md" gap="md">
         <Group justify="space-between">
           <Title order={3}># {current?.name ?? ''}</Title>
-          <Button variant="subtle" onClick={logout}>Выйти</Button>
         </Group>
         <ScrollArea flex={1}>
           <Stack gap="xs">

@@ -1,6 +1,6 @@
-import { Button, Container, PasswordInput, Stack, TextInput, Title } from '@mantine/core';
+import { Anchor, Button, Container, PasswordInput, Stack, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 
@@ -29,6 +29,7 @@ export default function LoginPage() {
           <Button type="submit">Войти</Button>
         </Stack>
       </form>
+      <Anchor component={Link} to="/signup" mt="md" display="inline-block">Регистрация</Anchor>
     </Container>
   );
 }
