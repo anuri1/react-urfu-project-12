@@ -1,19 +1,52 @@
 import { Box, Button, Flex, Group, NavLink, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
 
-export default function HomePage() {
+export default function HomePage({ socket }) {
   const { token, username, logout } = useAuthStore();
   const { channelId, setChannel } = useChatStore();
   const client = useQueryClient();
+  const [online, setOnline] = useState(navigator.onLine);
   const channels = useQuery({ queryKey: ['channels'], queryFn: () => request('/channels', { token }) });
   const messages = useQuery({ queryKey: ['messages'], queryFn: () => request('/messages', { token }) });
-  const currentId = channelId ?? channels.data?.[0]?.id;
+  const defaultChannel = channels.data?.find((channel) => channel.name.toLowerCase() === 'general') ?? channels.data?.[0];
+  const currentId = channelId ?? defaultChannel?.id;
   const current = channels.data?.find((channel) => channel.id === currentId);
   const form = useForm({ initialValues: { body: '' } });
+  useEffect(() => {
+    const addMessage = (message) => client.setQueryData(['messages'], (old) => {
+      if (!old || old.some((item) => item.id === message.id)) return old;
+      return [...old, message];
+    });
+    const updateMessage = (message) => client.setQueryData(['messages'], (old) =>
+      old?.map((item) => item.id === message.id ? message : item));
+    const removeMessage = ({ id }) => client.setQueryData(['messages'], (old) =>
+      old?.filter((item) => item.id !== id));
+    const goOffline = () => setOnline(false);
+    const goOnline = () => {
+      setOnline(true);
+      client.invalidateQueries({ queryKey: ['messages'] });
+      client.invalidateQueries({ queryKey: ['channels'] });
+    };
+    socket?.on('newMessage', addMessage);
+    socket?.on('renameMessage', updateMessage);
+    socket?.on('removeMessage', removeMessage);
+    socket?.on('connect', goOnline);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      socket?.off('newMessage', addMessage);
+      socket?.off('renameMessage', updateMessage);
+      socket?.off('removeMessage', removeMessage);
+      socket?.off('connect', goOnline);
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, [client, socket]);
   const send = useMutation({
     mutationFn: (body) => request('/messages', {
       method: 'POST', token, body: { body, channelId: currentId, username },
@@ -56,10 +89,11 @@ export default function HomePage() {
             ))}
           </Stack>
         </ScrollArea>
+        {!online && <Text c="orange">Нет соединения. Ожидаем восстановления сети.</Text>}
         <form onSubmit={form.onSubmit(submit)}>
           <Group align="start" wrap="nowrap">
             <TextInput flex={1} placeholder="Введите сообщение" aria-label="Сообщение" {...form.getInputProps('body')} />
-            <Button type="submit" loading={send.isPending} disabled={!currentId}>Отправить</Button>
+            <Button type="submit" loading={send.isPending} disabled={!currentId || !online}>Отправить</Button>
           </Group>
         </form>
       </Flex>
