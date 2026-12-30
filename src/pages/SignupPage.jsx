@@ -31,9 +31,9 @@ export default function SignupPage() {
       <Title order={1} mb="lg">{t('signup')}</Title>
       <form onSubmit={form.onSubmit(submit)}>
         <Stack>
-          <TextInput label={t('username')} name="username" required {...form.getInputProps('username')} />
-          <PasswordInput label={t('password')} name="password" required {...form.getInputProps('password')} />
-          <PasswordInput label={t('confirmPassword')} name="confirmPassword" required {...form.getInputProps('confirmPassword')} />
+          <TextInput label={t('username')} name="username" {...form.getInputProps('username')} />
+          <PasswordInput label={t('password')} name="password" {...form.getInputProps('password')} />
+          <PasswordInput label={t('confirmPassword')} name="confirmPassword" {...form.getInputProps('confirmPassword')} />
           <Button type="submit">{t('register')}</Button>
         </Stack>
       </form>

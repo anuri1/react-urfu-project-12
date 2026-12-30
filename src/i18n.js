@@ -15,7 +15,7 @@ const resources = {
     deleteConfirm: 'Удалить канал «{{name}}» и его сообщения?', deleteError: 'Не удалось удалить канал',
     cancel: 'Отмена', remove: 'Удалить', add: 'Добавить', save: 'Сохранить', rename: 'Переименовать',
     manageChannel: 'Управление каналом {{name}}', loading: 'Загрузка...', loadError: 'Не удалось загрузить чат',
-    offline: 'Нет соединения. Ожидаем восстановления сети.', message: 'Сообщение',
+    offline: 'Нет соединения. Ожидаем восстановления сети.', message: 'Новое сообщение',
     messagePlaceholder: 'Введите сообщение', send: 'Отправить', sendError: 'Не удалось отправить сообщение',
     channelAdded: 'Канал создан', channelRenamed: 'Канал переименован', channelDeleted: 'Канал удалён',
   } },
