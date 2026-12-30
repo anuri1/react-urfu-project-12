@@ -2,12 +2,14 @@ import { ActionIcon, Box, Button, Flex, Group, Menu, NavLink, ScrollArea, Stack,
 import { useForm } from '@mantine/form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
 import ChannelDialog from '../components/ChannelDialog.jsx';
 
 export default function HomePage({ socket }) {
+  const { t } = useTranslation();
   const { token, username } = useAuthStore();
   const { channelId, setChannel, modal, setModal } = useChatStore();
   const client = useQueryClient();
@@ -68,21 +70,21 @@ export default function HomePage({ socket }) {
       form.reset();
       client.invalidateQueries({ queryKey: ['messages'] });
     },
-    onError: () => form.setFieldError('body', 'Не удалось отправить сообщение'),
+    onError: () => form.setFieldError('body', t('sendError')),
   });
   const submit = ({ body }) => {
     if (body.trim() && currentId) send.mutate(body.trim());
   };
 
-  if (channels.isLoading || messages.isLoading) return <Text p="xl">Загрузка...</Text>;
-  if (channels.isError || messages.isError) return <Text c="red" p="xl">Не удалось загрузить чат</Text>;
+  if (channels.isLoading || messages.isLoading) return <Text p="xl">{t('loading')}</Text>;
+  if (channels.isError || messages.isError) return <Text c="red" p="xl">{t('loadError')}</Text>;
   const visible = (messages.data ?? []).filter((message) => message.channelId === currentId);
   return (
     <Flex h="calc(100dvh - 60px)" align="stretch" gap={0}>
       <Box w={{ base: 150, sm: 260 }} bg="gray.1" p="md">
         <Group justify="space-between" mb="md" wrap="nowrap">
-          <Title order={3}>Каналы</Title>
-          <ActionIcon aria-label="Добавить канал" onClick={() => setModal({ type: 'add' })}>+</ActionIcon>
+          <Title order={3}>{t('channels')}</Title>
+          <ActionIcon aria-label={t('addChannel')} onClick={() => setModal({ type: 'add' })}>+</ActionIcon>
         </Group>
         <ScrollArea h="calc(100% - 45px)">
           <Stack gap={2}>
@@ -92,12 +94,12 @@ export default function HomePage({ socket }) {
                 rightSection={channel.removable && (
                   <Menu withinPortal>
                     <Menu.Target>
-                      <ActionIcon variant="subtle" aria-label={`Управление каналом ${channel.name}`}
+                      <ActionIcon variant="subtle" aria-label={t('manageChannel', { name: channel.name })}
                         onClick={(event) => event.stopPropagation()}>⋮</ActionIcon>
                     </Menu.Target>
                     <Menu.Dropdown>
-                      <Menu.Item onClick={(event) => { event.stopPropagation(); setModal({ type: 'rename', id: channel.id }); }}>Переименовать</Menu.Item>
-                      <Menu.Item color="red" onClick={(event) => { event.stopPropagation(); setModal({ type: 'delete', id: channel.id }); }}>Удалить</Menu.Item>
+                      <Menu.Item onClick={(event) => { event.stopPropagation(); setModal({ type: 'rename', id: channel.id }); }}>{t('rename')}</Menu.Item>
+                      <Menu.Item color="red" onClick={(event) => { event.stopPropagation(); setModal({ type: 'delete', id: channel.id }); }}>{t('remove')}</Menu.Item>
                     </Menu.Dropdown>
                   </Menu>
                 )} />
@@ -116,11 +118,11 @@ export default function HomePage({ socket }) {
             ))}
           </Stack>
         </ScrollArea>
-        {!online && <Text c="orange">Нет соединения. Ожидаем восстановления сети.</Text>}
+        {!online && <Text c="orange">{t('offline')}</Text>}
         <form onSubmit={form.onSubmit(submit)}>
           <Group align="start" wrap="nowrap">
-            <TextInput flex={1} placeholder="Введите сообщение" aria-label="Сообщение" {...form.getInputProps('body')} />
-            <Button type="submit" loading={send.isPending} disabled={!currentId || !online}>Отправить</Button>
+            <TextInput flex={1} placeholder={t('messagePlaceholder')} aria-label={t('message')} {...form.getInputProps('body')} />
+            <Button type="submit" loading={send.isPending} disabled={!currentId || !online}>{t('send')}</Button>
           </Group>
         </form>
       </Flex>

@@ -1,11 +1,13 @@
 import { Button, Group, Modal, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { request } from '../api.js';
 import { useAuthStore } from '../store/auth.js';
 import { useChatStore } from '../store/chat.js';
 
 export default function ChannelDialog({ modal, channels }) {
+  const { t } = useTranslation();
   const { token } = useAuthStore();
   const { setModal, setChannel } = useChatStore();
   const client = useQueryClient();
@@ -17,9 +19,9 @@ export default function ChannelDialog({ modal, channels }) {
     validate: {
       name: (value) => {
         const name = value.trim();
-        if (name.length < 3 || name.length > 20) return 'От 3 до 20 символов';
+        if (name.length < 3 || name.length > 20) return t('channelLength');
         if (channels.some((item) => item.id !== modal.id && item.name.toLowerCase() === name.toLowerCase())) {
-          return 'Такой канал уже существует';
+          return t('channelExists');
         }
         return null;
       },
@@ -39,25 +41,25 @@ export default function ChannelDialog({ modal, channels }) {
       if (isDelete) client.invalidateQueries({ queryKey: ['messages'] });
       setModal(null);
     },
-    onError: () => form.setFieldError('name', 'Не удалось выполнить операцию'),
+    onError: () => form.setFieldError('name', t('operationError')),
   });
   return (
-    <Modal opened onClose={() => setModal(null)} title={isDelete ? 'Удалить канал' : isNew ? 'Добавить канал' : 'Переименовать канал'}>
+    <Modal opened onClose={() => setModal(null)} title={t(isDelete ? 'deleteChannel' : isNew ? 'addChannel' : 'renameChannel')}>
       {isDelete ? (
         <>
-          <p>Удалить канал «{channel?.name}» и его сообщения?</p>
-          {mutation.isError && <p>Не удалось удалить канал</p>}
+          <p>{t('deleteConfirm', { name: channel?.name })}</p>
+          {mutation.isError && <p>{t('deleteError')}</p>}
           <Group justify="end">
-            <Button variant="default" onClick={() => setModal(null)}>Отмена</Button>
-            <Button color="red" loading={mutation.isPending} onClick={() => mutation.mutate()}>Удалить</Button>
+            <Button variant="default" onClick={() => setModal(null)}>{t('cancel')}</Button>
+            <Button color="red" loading={mutation.isPending} onClick={() => mutation.mutate()}>{t('remove')}</Button>
           </Group>
         </>
       ) : (
         <form onSubmit={form.onSubmit(({ name }) => mutation.mutate(name.trim()))}>
-          <TextInput label="Название канала" name="name" data-autofocus {...form.getInputProps('name')} />
+          <TextInput label={t('channelName')} name="name" data-autofocus {...form.getInputProps('name')} />
           <Group justify="end" mt="md">
-            <Button variant="default" onClick={() => setModal(null)}>Отмена</Button>
-            <Button type="submit" loading={mutation.isPending}>{isNew ? 'Добавить' : 'Сохранить'}</Button>
+            <Button variant="default" onClick={() => setModal(null)}>{t('cancel')}</Button>
+            <Button type="submit" loading={mutation.isPending}>{t(isNew ? 'add' : 'save')}</Button>
           </Group>
         </form>
       )}
