@@ -1,5 +1,7 @@
 # Чат (Slack)
 
+Демо: https://react-urfu-project-12-8mb4.onrender.com
+
 [![hexlet-check](https://github.com/anuri1/react-urfu-project-12/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/anuri1/react-urfu-project-12/actions)
 
 Напишите real-time приложение на React, используя AJAX, REST, websockets, React (с хуками) + Zustand + TanStack Query + @mantine/form
